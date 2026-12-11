@@ -32,7 +32,7 @@ export class RegoSet {
 
   /** The elements in compare() order. */
   values() {
-    if (this.#sorted === null) this.#sorted = Object.freeze([...this.#items.values()].sort(compare));
+    if (this.#sorted === null) this.#sorted = Object.freeze([...this.#items.values()].sort(compareSetOrder));
     return this.#sorted;
   }
 
@@ -258,6 +258,16 @@ export function compare(a, b) {
     }
   }
   return 0;
+}
+
+/** compare() for a set's own elements: OPA's JSON of a set puts a set element before an object one. */
+function compareSetOrder(a, b) {
+  const c = compare(a, b);
+  if (c === 0) return 0;
+  const ta = typeName(a);
+  const tb = typeName(b);
+  if ((ta === 'object' && tb === 'set') || (ta === 'set' && tb === 'object')) return -c;
+  return c;
 }
 
 /** Whether `a` and `b` are the same value. */
